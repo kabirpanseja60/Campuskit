@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusKit | Student Companion</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b101b;
+ color:#f4f6ff;
+ font-family:Arial,sans-serif;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:24px 7%;
+ border-bottom:1px solid #253044;
+}
+.logo{
+ font-size:26px;
+ font-weight:800;
+ letter-spacing:-1px;
+}
+.logo span{color:#62e5bc}
+.badge{
+ background:#183d36;
+ color:#75edc8;
+ padding:8px 14px;
+ border-radius:20px;
+ font-size:12px;
+}
+main{
+ max-width:1050px;
+ margin:auto;
+ padding:25px;
+}
+.hero{
+ background:linear-gradient(120deg,#163c40,#172542);
+ padding:36px;
+ border-radius:22px;
+ margin-bottom:25px;
+}
+h1{
+ font-size:clamp(28px,5vw,44px);
+ margin:10px 0;
+ letter-spacing:-1px;
+}
+h2{margin-top:0}
+p{color:#aebbd1;line-height:1.6}
+small{color:#9aabc4}
+nav{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin-bottom:22px;
+}
+button{
+ background:#62e5bc;
+ color:#09251c;
+ font-weight:bold;
+ border:none;
+ padding:15px;
+ border-radius:12px;
+ cursor:pointer;
+ font-size:15px;
+ transition:.2s;
+}
+button:hover{filter:brightness(1.12)}
+nav button{
+ background:#192234;
+ color:#b9c9e0;
+}
+nav button.active{
+ background:#62e5bc;
+ color:#09251c;
+}
+.card{
+ background:#141d2d;
+ border:1px solid #263249;
+ border-radius:20px;
+ padding:27px;
+ margin-bottom:20px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:16px;
+}
+label{
+ display:block;
+ color:#b7c4d9;
+ font-size:14px;
+ margin-bottom:14px;
+}
+input,select{
+ width:100%;
+ padding:15px;
+ margin-top:8px;
+ background:#0e1523;
+ border:1px solid #31405a;
+ border-radius:10px;
+ color:white;
+ font-size:16px;
+ outline:none;
+}
+input:focus,select:focus{
+ border-color:#62e5bc;
+}
+.full{width:100%}
+.result{
+ margin-top:22px;
+ background:#0d1724;
+ padding:25px;
+ border-radius:16px;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+.number{
+ font-size:42px;
+ font-weight:bold;
+ color:#62e5bc;
+ margin:10px 0;
+}
+.progress{
+ height:10px;
+ background:#26344b;
+ border-radius:10px;
+ overflow:hidden;
+ margin:18px 0;
+}
+.bar{
+ height:100%;
+ background:#62e5bc;
+ border-radius:10px;
+ transition:width .5s;
+}
+.item{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:15px 0;
+ border-bottom:1px solid #29344a;
+ overflow-wrap:anywhere;
+}
+.item span{flex:1}
+.item input{width:20px;height:20px}
+.delete{
+ background:#472431;
+ color:#ff9ca9;
+ padding:9px 13px;
+}
+.done{
+ text-decoration:line-through;
+ opacity:.6;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8293ac;
+ font-size:13px;
+ line-height:1.8;
+}
+footer b{color:#62e5bc}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ main{padding:15px}
+ .hero{padding:24px}
+ .card{padding:19px}
+ nav{grid-template-columns:1fr 1fr}
+ .grid{grid-template-columns:1fr}
+ header{padding:20px 15px}
+ .logo{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">Campus<span>Kit.</span></div>
+<div class="badge">Student Edition</div>
+</header>
+
+<main>
+
+<div class="hero">
+<small>YOUR ACADEMIC COMPANION</small>
+<h1>Make every semester count.</h1>
+<p>Track attendance, calculate grades and organize your studies.</p>
+</div>
+
+<nav>
+<button class="active" onclick="openTab(0)">Attendance</button>
+<button onclick="openTab(1)">CGPA / TGPA</button>
+<button onclick="openTab(2)">Marks</button>
+<button onclick="openTab(3)">Exam Planner</button>
+</nav>
+
+<section class="card">
+<h2>Attendance Calculator</h2>
+<p>Find out how many classes you can miss or need to attend.</p>
+
+<form id="attendanceForm">
+<div class="grid">
+<label>Classes attended
+<input type="number" id="attended" min="0"
+max="100000" value="32" required>
+</label>
+
+<label>Total classes held
+<input type="number" id="total" min="1"
+max="100000" value="40" required>
+</label>
+</div>
+
+<label>Target attendance (%)
+<input type="number" id="target" min="1"
+max="100" value="75" required>
+</label>
+
+<button class="full">Calculate Attendance</button>
+</form>
+
+<div class="result" id="attendanceResult"></div>
+</section>
+
+<section class="card" hidden>
+<h2>GPA Calculator</h2>
+<p>Calculate your credit-weighted GPA on a 10-point scale.</p>
+
+<label>Calculation type
+<select id="mode" onchange="showGrades()">
+<option value="tgpa">TGPA — Individual courses</option>
+<option value="cgpa">CGPA — Individual semesters</option>
+</select>
+</label>
+
+<form id="gradeForm">
+<label>Subject or semester name
+<input id="subject" placeholder="Example: DBMS" required>
+</label>
+
+<div class="grid">
+<label>Credits
+<input type="number" id="credits" min="0.01"
+max="1000" step="0.01" required>
+</label>
+
+<label>Grade points / TGPA
+<input type="number" id="points" min="0"
+max="10" step="0.01" required>
+</label>
+</div>
+
+<button class="full">+ Add Entry</button>
+</form>
+
+<div id="gradeList"></div>
+<div class="result" id="gradeResult"></div>
+</section>
+
+<section class="card" hidden>
+<h2>Marks Predictor</h2>
+<p>Calculate the marks required in your final examination.</p>
+
+<form id="marksForm">
+<label>Weighted marks already earned out of 100
+<input type="number" id="earned" min="0"
+max="100" step="0.01" value="42" required>
+</label>
+
+<label>Final exam weightage (%)
+<input type="number" id="weight" min="1"
+max="100" step="0.01" value="40" required>
+</label>
+
+<label>Desired overall percentage
+<input type="number" id="desired" min="0"
+max="100" step="0.01" value="75" required>
+</label>
+
+<label>Final exam maximum marks
+<input type="number" id="maximum" min="1"
+max="10000" value="100" required>
+</label>
+
+<button class="full">Predict Required Marks</button>
+</form>
+
+<div class="result" id="marksResult">
+Enter your marks to calculate your target.
+</div>
+</section>
+
+<section class="card" hidden>
+<h2>Exam Planner</h2>
+<p>Organize revision tasks and track your progress.</p>
+
+<form id="taskForm">
+<label>Subject or revision task
+<input id="taskName" placeholder="Example: Revise Angular"
+maxlength="100" required>
+</label>
+
+<label>Deadline
+<input type="date" id="taskDate" required>
+</label>
+
+<button class="full">+ Add Task</button>
+</form>
+
+<div class="result" id="taskProgress"></div>
+<div id="taskList"></div>
+</section>
+
+<footer>
+Developed by <b>Kabir Panseja</b><br>
+CampusKit • Independent student project<br>
+Academic estimates only. Confirm official university rules.<br>
+<span id="storageStatus">Data saved locally in your browser.</span>
+</footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let data = {
+ tgpa:[],
+ cgpa:[],
+ tasks:[],
+ attendance:[32,40,75],
+ marks:[42,40,75,100]
+};
+
+try {
+ const saved = localStorage.getItem("campuskit2026");
+ if(saved) data = {...data,...JSON.parse(saved)};
+} catch {
+ $("storageStatus").textContent="Local storage unavailable.";
+}
+
+function save(){
+ try{
+  localStorage.setItem("campuskit2026",JSON.stringify(data));
+ }catch{
+  $("storageStatus").textContent="Changes saved for this session only.";
+ }
+}
+
+function openTab(index){
+ document.querySelectorAll("section").forEach((section,i)=>{
+  section.hidden=i!==index;
+ });
+
+ document.querySelectorAll("nav button").forEach((button,i)=>{
+  button.classList.toggle("active",i===index);
+ });
+}
+
+function progress(value){
+ return `<div class="progress">
+ <div class="bar" style="width:${Math.max(0,Math.min(100,value))}%"></div>
+ </div>`;
+}
+
+function calculateAttendance(){
+ let a=Number($("attended").value);
+ let n=Number($("total").value);
+ let t=Number($("target").value);
+
+ if(a>n || n<=0 || a<0 || t<=0 || t>100){
+  $("attendanceResult").textContent="Please enter valid attendance details.";
+  return;
+ }
+
+ data.attendance=[a,n,t];
+ save();
+
+ let percent=a/n*100;
+ let message="";
+ let margin=100*a-t*n;
+
+ if(margin>=0){
+  let bunk=Math.floor(margin/t);
+
+  message=bunk>0
+   ? `You can miss ${bunk} more class${bunk===1?"":"es"}.`
+   : "You are on target. Attend the next class.";
+ }else if(t===100){
+  message="100% attendance is no longer achievable.";
+ }else{
+  let needed=Math.ceil((t*n-100*a)/(100-t));
+  message=`Attend the next ${needed} class${needed===1?"":"es"} consecutively.`;
+ }
+
+ $("attendanceResult").innerHTML=`
+ <small>CURRENT ATTENDANCE</small>
+ <div class="number">${percent.toFixed(2)}%</div>
+ ${progress(percent)}
+ <strong>${message}</strong>
+ <p>Target: ${t}%</p>`;
+}
+
+$("attendanceForm").onsubmit=e=>{
+ e.preventDefault();
+ calculateAttendance();
+};
+
+$("gradeForm").onsubmit=e=>{
+ e.preventDefault();
+
+ let name=$("subject").value.trim();
+ if(!name)return;
+
+ let mode=$("mode").value;
+
+ data[mode].push({
+  name,
+  credits:Number($("credits").value),
+  points:Number($("points").value)
+ });
+
+ save();
+ $("gradeForm").reset();
+ showGrades();
+};
+
+function showGrades(){
+ let mode=$("mode").value;
+ let rows=data[mode];
+ let totalCredits=0;
+ let weighted=0;
+
+ $("gradeList").replaceChildren();
+
+ rows.forEach((row,index)=>{
+  totalCredits+=row.credits;
+  weighted+=row.credits*row.points;
+
+  let item=document.createElement("div");
+  item.className="item";
+
+  let text=document.createElement("span");
+  text.textContent=`${row.name} — ${row.credits} credits | ${row.points} points`;
+
+  let button=document.createElement("button");
+  button.textContent="Remove";
+  button.className="delete";
+
+  button.onclick=()=>{
+   rows.splice(index,1);
+   save();
+   showGrades();
+  };
+
+  item.append(text,button);
+  $("gradeList").append(item);
+ });
+
+ let result=totalCredits?weighted/totalCredits:0;
+
+ $("gradeResult").innerHTML=`
+ <small>${mode.toUpperCase()}</small>
+ <div class="number">${totalCredits?result.toFixed(2):"—"}</div>
+ ${progress(result*10)}
+ <p>Total Credits: ${Number(totalCredits.toFixed(2))}</p>`;
+}
+
+$("marksForm").onsubmit=e=>{
+ e.preventDefault();
+
+ let earned=Number($("earned").value);
+ let weight=Number($("weight").value);
+ let desired=Number($("desired").value);
+ let maximum=Number($("maximum").value);
+
+ if(earned+weight>100.0000001){
+  $("marksResult").textContent=
+  "Earned marks and remaining weight cannot exceed 100.";
+  return;
+ }
+
+ data.marks=[earned,weight,desired,maximum];
+ save();
+
+ let required=Math.max(0,(desired-earned)*100/weight);
+ let score=Math.ceil(required*maximum/100-0.0000001);
+
+ if(required>100.0000001){
+  $("marksResult").innerHTML=`
+  <h3>Target currently unreachable</h3>
+  <p>Maximum possible overall score:
+  ${(earned+weight).toFixed(2)}%</p>`;
+ }else{
+  $("marksResult").innerHTML=`
+  <small>MINIMUM FINAL EXAM SCORE</small>
+  <div class="number">${Math.max(0,score)} / ${maximum}</div>
+  ${progress(required)}
+  <p>Required percentage:
+  ${(Math.ceil(required*100-0.0000001)/100).toFixed(2)}%</p>
+  <small>Assumes the final is the only remaining assessment.</small>`;
+ }
+};
+
+$("taskForm").onsubmit=e=>{
+ e.preventDefault();
+
+ let name=$("taskName").value.trim();
+ if(!name)return;
+
+ data.tasks.push({
+  name,
+  date:$("taskDate").value,
+  done:false
+ });
+
+ save();
+ $("taskForm").reset();
+ showTasks();
+};
+
+function showTasks(){
+ let tasks=data.tasks;
+ tasks.sort((a,b)=>a.date.localeCompare(b.date));
+
+ $("taskList").replaceChildren();
+
+ let completed=tasks.filter(task=>task.done).length;
+ let percentage=tasks.length?completed/tasks.length*100:0;
+
+ $("taskProgress").innerHTML=`
+ <small>REVISION PROGRESS</small>
+ <div class="number">${Math.round(percentage)}%</div>
+ ${progress(percentage)}
+ <p>${completed} of ${tasks.length} tasks completed</p>`;
+
+ tasks.forEach((task,index)=>{
+  let item=document.createElement("div");
+  item.className="item";
+
+  let checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.checked=task.done;
+  checkbox.setAttribute("aria-label","Complete task");
+
+  checkbox.onchange=()=>{
+   task.done=checkbox.checked;
+   save();
+   showTasks();
+  };
+
+  let text=document.createElement("span");
+  text.textContent=task.name+" • "+
+   new Date(task.date+"T12:00").toLocaleDateString("en-IN");
+
+  if(task.done)text.className="done";
+
+  let button=document.createElement("button");
+  button.className="delete";
+  button.textContent="×";
+  button.setAttribute("aria-label","Delete task");
+
+  button.onclick=()=>{
+   tasks.splice(index,1);
+   save();
+   showTasks();
+  };
+
+  item.append(checkbox,text,button);
+  $("taskList").append(item);
+ });
+}
+
+["attended","total","target"].forEach((id,i)=>{
+ $(id).value=data.attendance[i];
+});
+
+["earned","weight","desired","maximum"].forEach((id,i)=>{
+ $(id).value=data.marks[i];
+});
+
+calculateAttendance();
+showGrades();
+showTasks();
+</script>
+
+</body>
+</html>
